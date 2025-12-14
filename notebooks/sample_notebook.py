@@ -14,6 +14,12 @@
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, count, avg
 
+# Create SparkSession (not needed in Databricks, but required for local execution)
+spark = SparkSession.builder \
+    .appName("Sample Notebook") \
+    .master("local[*]") \
+    .getOrCreate()
+
 # COMMAND ----------
 
 # MAGIC %md
@@ -34,7 +40,7 @@ data = [
 columns = ["name", "department", "salary"]
 df = spark.createDataFrame(data, columns)
 
-display(df)
+df.show()
 
 # COMMAND ----------
 
@@ -45,11 +51,11 @@ display(df)
 
 # Calculate average salary by department
 avg_salary_by_dept = df.groupBy("department").agg(
-    count("*").alias("employee_count"),
+    count("name").alias("employee_count"),
     avg("salary").alias("avg_salary")
 ).orderBy(col("avg_salary").desc())
 
-display(avg_salary_by_dept)
+avg_salary_by_dept.show()
 
 # COMMAND ----------
 
